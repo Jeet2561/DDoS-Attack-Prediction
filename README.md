@@ -103,6 +103,8 @@ Interactive docs are served at `/docs`. Main endpoints:
 | GET | `/api/models/{id}/report` | Markdown report |
 | POST | `/api/detect` | Score flows and explain predictions |
 | GET | `/api/detections/summary` | Detection history summary |
+| POST | `/api/quickstart` | Stateless: generate flows, train and score in one call |
+| POST | `/api/analyze` | Stateless: clean an upload, train and score in one call |
 
 Example:
 
@@ -124,6 +126,34 @@ Free instances have 512 MB RAM and sleep after inactivity, so the first request
 after a cold start takes a few seconds. Use the **Train a demo model** button to
 warm the service.
 
+## Deploy on Vercel
+
+Streamlit cannot run on Vercel's serverless runtime, so this repository ships a
+static dashboard in `public/` plus two stateless endpoints. Vercel serves the
+dashboard from its CDN and runs the FastAPI app as a Python function.
+
+1. Push this repository to GitHub.
+2. In Vercel: **Add New → Project → Import Git Repository**, select the
+   repository and press **Deploy**. No build settings are required.
+3. Open the generated `*.vercel.app` URL. The dashboard calls
+   `POST /api/quickstart` for the synthetic demo and `POST /api/analyze` for
+   uploads.
+4. Optionally set any `DDOS_*` environment variables in
+   **Settings → Environment Variables**.
+
+Notes for the serverless deployment:
+
+- Functions can only write to `/tmp`; the app switches its data directory there
+  automatically when `VERCEL` is set. Nothing persists between invocations.
+- `/api/quickstart` and `/api/analyze` return the trained model's metrics,
+  confusion matrix, feature importances and highest-risk flows in a single
+  response, so the dashboard never depends on saved state.
+- Request bodies are capped at about 4.5 MB and functions run for at most 60
+  seconds. Keep uploads small; the bundled sample is enough for a demo.
+
+To preview the Vercel setup locally, run `npx vercel dev` and open the local
+Vercel URL.
+
 ## Tests
 
 ```bash
@@ -142,6 +172,7 @@ DDoS-Attack-Prediction/
 │   ├── config.py        # environment settings
 │   ├── schemas.py       # request models
 │   ├── api/routes.py    # REST endpoints
+│   ├── api/quick.py     # stateless endpoints for Vercel
 │   └── core/
 │       ├── data.py      # cleaning + profiling
 │       ├── features.py  # feature helpers
@@ -150,10 +181,12 @@ DDoS-Attack-Prediction/
 │       ├── store.py     # dataset + model + history store
 │       └── synthetic.py # synthetic DDoS generator
 ├── frontend/streamlit_app.py
+├── public/              # static dashboard for Vercel
 ├── data/samples/        # compact CICIDS slice (committed)
 ├── tests/
 ├── start.sh             # FastAPI + Streamlit for Render
-└── render.yaml
+├── render.yaml          # Render blueprint
+└── vercel.json          # Vercel function config
 ```
 
 ## Notes

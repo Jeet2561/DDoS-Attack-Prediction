@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -9,6 +10,13 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _default_data_dir() -> Path:
+    """Vercel functions can only write to /tmp."""
+    if os.getenv("VERCEL"):
+        return Path("/tmp/ddos-data")
+    return Path("data")
 
 
 class Settings(BaseSettings):
@@ -23,7 +31,7 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     api_prefix: str = "/api"
 
-    data_dir: Path = Field(default=Path("data"))
+    data_dir: Path = Field(default_factory=_default_data_dir)
 
     max_upload_mb: int = 60
     max_dataset_rows: int = 120_000

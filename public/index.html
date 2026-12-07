@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DDoS Sentinel</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🛰️</span>
+        <div>
+          <h1>DDoS Sentinel</h1>
+          <p>Random Forest detection for CICIDS-style network flows</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill">FastAPI</span>
+        <span class="pill">scikit-learn</span>
+        <span class="pill">Vercel</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h2>Train a detector, then see what it flags.</h2>
+          <p class="muted">
+            The API generates or cleans a labelled flow dataset, trains a
+            Random Forest with an 80/20 split, scores the held-out rows and
+            returns the metrics, the confusion matrix and the highest-risk
+            flows — all in one request.
+          </p>
+        </div>
+        <div class="hero-facts">
+          <div><strong>98%+</strong><span>demo accuracy</span></div>
+          <div><strong>70</strong><span>flow features</span></div>
+          <div><strong>&lt; 60s</strong><span>end to end</span></div>
+        </div>
+      </section>
+
+      <section class="panel-grid">
+        <article class="card">
+          <h3>1 · Run the synthetic demo</h3>
+          <p class="muted">
+            Balanced BENIGN + DDoS flows with realistic CICIDS-style feature
+            distributions.
+          </p>
+          <div class="control-row">
+            <label>
+              Flows
+              <select id="demo-rows">
+                <option value="4000">4,000</option>
+                <option value="8000" selected>8,000</option>
+                <option value="12000">12,000</option>
+              </select>
+            </label>
+            <label>
+              Trees
+              <select id="demo-trees">
+                <option value="60">60</option>
+                <option value="100" selected>100</option>
+                <option value="140">140</option>
+              </select>
+            </label>
+          </div>
+          <button id="demo-btn" class="primary">Train &amp; detect</button>
+        </article>
+
+        <article class="card">
+          <h3>2 · Analyse your own CSV</h3>
+          <p class="muted">
+            Upload a labelled table with a <code>Label</code>,
+            <code>Class</code> or <code>Target</code> column. Rows are cleaned
+            and capped automatically.
+          </p>
+          <form id="upload-form" class="upload-form">
+            <input id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" />
+            <button id="upload-btn" class="secondary" type="submit">Analyse file</button>
+          </form>
+          <p class="hint">
+            Tip: the repository ships
+            <code>data/samples/cicids_morning_sample.csv</code> for a quick
+            test.
+          </p>
+        </article>
+      </section>
+
+      <section id="status" class="status" hidden></section>
+
+      <section id="results" class="results" hidden>
+        <div class="section-head">
+          <h2>Results</h2>
+          <span id="run-meta" class="muted"></span>
+        </div>
+
+        <div id="metrics" class="metric-grid"></div>
+
+        <div class="panel-grid">
+          <article class="card chart-card">
+            <h3>Confusion matrix</h3>
+            <div id="confusion-chart" class="chart"></div>
+          </article>
+          <article class="card chart-card">
+            <h3>Feature importance</h3>
+            <div id="importance-chart" class="chart"></div>
+          </article>
+        </div>
+
+        <div class="panel-grid">
+          <article class="card chart-card">
+            <h3>Attack probability distribution</h3>
+            <div id="probability-chart" class="chart"></div>
+          </article>
+          <article class="card">
+            <h3>Dataset</h3>
+            <div id="dataset-summary" class="dataset-summary"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="section-head">
+            <h3>Highest-risk flows</h3>
+            <span id="row-count" class="muted"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Prediction</th>
+                  <th>Attack probability</th>
+                  <th>Risk</th>
+                  <th>Actual</th>
+                  <th>Top signal</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>DDoS Attack Prediction</span>
+      <span>FastAPI backend · static dashboard · trained per request</span>
+    </footer>
+  </body>
+</html>

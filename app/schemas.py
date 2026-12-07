@@ -44,6 +44,12 @@ class SyntheticDatasetRequest(APIModel):
     seed: int = 42
 
 
+class QuickstartRequest(APIModel):
+    rows: int = Field(8000, ge=600, le=20000)
+    attack_fraction: float = Field(0.2, ge=0.05, le=0.5)
+    n_estimators: int = Field(100, ge=20, le=150)
+
+
 class DetectRequest(APIModel):
     model_id: str
     dataset_id: str | None = None

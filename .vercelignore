@@ -1,0 +1,12 @@
+# Local-only files that should not be uploaded to Vercel.
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+tests/
+.env
+.env.local
+data/datasets/
+data/models/
+data/detections.jsonl

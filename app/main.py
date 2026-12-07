@@ -8,6 +8,7 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.quick import router as quick_router
 from app.api.routes import router
 from app.config import get_settings
 from app.core.store import get_store
@@ -40,6 +41,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(quick_router, prefix=settings.api_prefix)
 app.include_router(router, prefix=settings.api_prefix)
 
 
