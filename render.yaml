@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ddos-sentinel
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: bash start.sh
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DDOS_API_URL
+        value: http://127.0.0.1:8000/api
+      - key: DDOS_API_PORT
+        value: "8000"
+      - key: DDOS_DEFAULT_N_ESTIMATORS
+        value: "100"
+      - key: DDOS_DEFAULT_MAX_DEPTH
+        value: "18"
+      - key: DDOS_DEFAULT_SAMPLE_LIMIT
+        value: "12000"
+      - key: DDOS_MAX_DATASET_ROWS
+        value: "120000"
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: "true"
