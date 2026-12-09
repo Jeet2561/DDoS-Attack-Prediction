@@ -1,4 +1,4 @@
-# DDoS Attack Prediction
+# DDoS Sentinel
 
 An end-to-end DDoS detection service built from a CICIDS2017 notebook, reshaped
 into a FastAPI backend and a Streamlit dashboard.
@@ -175,7 +175,7 @@ using a temporary data directory.
 ## Project layout
 
 ```text
-DDoS-Attack-Prediction/
+DDoS-Sentinel/
 ├── app/
 │   ├── main.py          # FastAPI entry point
 │   ├── config.py        # environment settings

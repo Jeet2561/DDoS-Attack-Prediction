@@ -289,7 +289,7 @@ if page == "Dashboard":
 
     st.divider()
     st.caption(
-        "Built from the DDoS Attack Prediction notebook. Render free instances sleep "
+        "Built from the DDoS Sentinel notebook. Render free instances sleep "
         "after inactivity, so the first request may take a few seconds."
     )
 
