@@ -143,13 +143,22 @@ dashboard from its CDN and runs the FastAPI app as a Python function.
 
 Notes for the serverless deployment:
 
+- `vercel.json` uses Vercel's `services` model. `ddos-sentinel` runs the FastAPI
+  app (`entrypoint: app.main:app`) and `dashboard` serves the static `public/`
+  folder. Rewrites send `/api/*`, `/docs`, `/redoc` and `/openapi.json` to the
+  Python service and everything else to the dashboard.
+- The service installs `requirements-vercel.txt`, a slim runtime set that omits
+  Streamlit, Plotly and PyArrow to stay within function bundle limits.
+- Add `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in **Settings → Environment
+  Variables** before deploying so the pandas/scikit-learn stack fits in one
+  function bundle.
 - Functions can only write to `/tmp`; the app switches its data directory there
   automatically when `VERCEL` is set. Nothing persists between invocations.
 - `/api/quickstart` and `/api/analyze` return the trained model's metrics,
   confusion matrix, feature importances and highest-risk flows in a single
   response, so the dashboard never depends on saved state.
-- Request bodies are capped at about 4.5 MB and functions run for at most 60
-  seconds. Keep uploads small; the bundled sample is enough for a demo.
+- Request bodies are capped at about 4.5 MB. Keep uploads small; the bundled
+  sample is enough for a demo.
 
 To preview the Vercel setup locally, run `npx vercel dev` and open the local
 Vercel URL.

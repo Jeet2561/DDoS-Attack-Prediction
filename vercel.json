@@ -1,9 +1,40 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "app/main.py": {
-      "maxDuration": 60,
-      "memory": 1024
+  "services": {
+    "ddos-sentinel": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "buildCommand": "pip install --upgrade pip && pip install -r requirements-vercel.txt"
+    },
+    "dashboard": {
+      "root": "public"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "type": "service", "service": "ddos-sentinel" }
+    },
+    {
+      "source": "/docs",
+      "destination": { "type": "service", "service": "ddos-sentinel" }
+    },
+    {
+      "source": "/docs/(.*)",
+      "destination": { "type": "service", "service": "ddos-sentinel" }
+    },
+    {
+      "source": "/redoc",
+      "destination": { "type": "service", "service": "ddos-sentinel" }
+    },
+    {
+      "source": "/openapi.json",
+      "destination": { "type": "service", "service": "ddos-sentinel" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "type": "service", "service": "dashboard" }
+    }
+  ]
 }
